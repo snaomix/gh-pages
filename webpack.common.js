@@ -1,48 +1,33 @@
 import path from "node:path";
 import { readdirSync } from "node:fs";
-import HtmlWebpackPlugin from "html-webpack-plugin";
-import MiniCssExtractPlugin from "mini-css-extract-plugin";
 import purgecss from "@fullhuman/postcss-purgecss";
 
 const __dirname = import.meta.dirname;
 export const PATHS = {
   src: path.join(__dirname, "src"),
-};
-const confMinify = {
-  collapseWhitespace: false,
-  keepClosingSlash: true,
-  removeComments: true,
-  removeRedundantAttributes: true,
-  removeScriptTypeAttributes: true,
-  removeStyleLinkTypeAttributes: true,
-  useShortDoctype: true,
+  dist: path.join(__dirname, "dist"),
 };
 
 export default {
-  entry: "./src/index.js",
+  entry: "./src/index.html",
+  experiments: {
+    css: true,
+    html: true,
+  },
   output: {
     filename: "[name].bundle.js",
+    htmlFilename: "[name].html",
     assetModuleFilename: "images/[name][ext]",
+    path: PATHS.dist,
     clean: true,
+    // publicPath: '/',
   },
-  plugins: [
-    new HtmlWebpackPlugin({
-      template: `./src/index.html`,
-      minify: confMinify,
-      inject: true,
-      hash: false,
-    }),
-    new MiniCssExtractPlugin({
-      filename: "[name].style.css",
-    }),
-  ],
   module: {
     rules: [
       {
         test: /\.s[ac]ss$/i,
+        type: "css/auto",
         use: [
-          MiniCssExtractPlugin.loader,
-          "css-loader",
           {
             loader: "postcss-loader",
             options: {
@@ -50,7 +35,7 @@ export default {
                 plugins: [
                   purgecss({
                     content: readdirSync(PATHS.src, { recursive: true, withFileTypes: true })
-                      .filter((dirent) => dirent.isFile())
+                      .filter((dirent) => dirent.isFile() && /\.(html|js)$/i.test(dirent.name))
                       .map((dirent) => path.join(dirent.parentPath, dirent.name)),
                     safelist: [/^carousel-/, /^collaps/, /^show/],
                   }),
@@ -68,13 +53,6 @@ export default {
             },
           },
         ],
-      },
-      {
-        test: /\.html$/i,
-        loader: "html-loader",
-        options: {
-          minimize: false,
-        },
       },
     ],
   },
