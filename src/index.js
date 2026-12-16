@@ -9,8 +9,6 @@ if (process.env.NODE_ENV !== "production") {
   console.log("Looks like we are in development mode!");
 }
 
-console.log("this is index.js");
-
 import sub from "./module/sub.js";
 sub();
 
